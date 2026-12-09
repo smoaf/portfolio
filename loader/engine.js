@@ -94,9 +94,12 @@ export function prep(g) {
   P.dust = dust;
   // five denser clouds (four menu, one name) riding the galaxy; on a phone two: MENU and the name
   const BL = [{ R: 420, th: -2.25 }, { R: 455, th: -0.62 }, { R: 405, th: 0.95 }, { R: 470, th: 2.55 }, { R: 445, th: -1.45 }];
+  const count = (word, nx) => word ? word.length + [...word].reduce((a, ch) => a + W5.filter((w) => val(ch) & w).length, 0) + nx : nx;
+  // FEAT-050: on a computer the four menu clouds get the same number of points (the most any word needs), so they look alike
+  const nMenu = g.phone ? 0 : Math.max(...P.words.map((w) => count(w, 150)));
   const cloud = (bi, word, nx, sR, sT) => {
     const b0 = BL[bi], bl = { R: b0.R * gs, th: b0.th, om: 0.2 * (250 / (b0.R + 120)) }, pts = [];
-    const n = word ? word.length + [...word].reduce((a, ch) => a + W5.filter((w) => val(ch) & w).length, 0) + nx : nx;
+    const n = word && nMenu ? nMenu : count(word, nx);
     for (let i = 0; i < n; i++) {
       const sd = bi * 900 + i * 7, dR = gauss(sd + 1) * sR, dT = gauss(sd + 2) * sT, R0 = b0.R + dR, R = R0 * gs;
       pts.push({ R, th: b0.th + dT / R0, om: 0.2 * (250 / (R0 + 120)), lx: gauss(sd + 3) * 15, ly: gauss(sd + 4) * 11, size: 0.5 + 1.25 * Math.pow(rnd(sd + 5), 3), al: 0.45 + 0.5 * rnd(sd + 6), delay: rnd(sd + 0.3) * 0.9 });
@@ -284,12 +287,17 @@ class Loader {
       this.src = best; this.srcKey = key;
     }
     const SRC = this.src;
+    // FEAT-050: on a computer every menu cloud waits in the header squashed to the same box (the menu words' mean size),
+    // not to its own word's, so a short word no longer makes a denser cloud and a long one a looser one
+    let mW = 0, mH = 0; if (!g.phone) { for (let j = 0; j < NW; j++) { const T5 = tgt(j); mW += T5.W / NW; mH += T5.H / NW; } }
+    // and keeps the menu clouds' number of points: if the name's bigger cloud is sent to a menu word, its extra points fade out on the way
+    const nM = g.phone ? 0 : Math.min(...P.clouds.slice(0, NW).map((c) => c.pts.length));
     for (let j = 0; j < NJ; j++) {
       const G5 = tgt(j), cS = e((t - (j < NW ? tFly + 0.3 + j * 0.15 : tFly)) / (j < NW ? 1.2 : 1.8));
       if (j < NW && cS > 0) { const t0 = tFly + 0.3 + j * 0.15; emitMenu(j, e((t - t0 - 1.5) / 0.9), TMs[j], e((cS - 0.35) / 0.65)); }
       else if (cS > 0) G5.L.forEach((q5) => { const o = e((cS - 0.35) / 0.65); if (o > 0.003) out.tx.push({ t: q5.t, x: q5.x, y: q5.y, fs: q5.fs, fw: 700, st: 116, ls: q5.ls, o }); });
       const fC = e((t - TMOVE - j * 0.18) / 2.8), cells = j < NW ? menuFold(P.words[j], 0).cells : [], S0 = [G5.cx, G5.cy];
-      const tC = Math.min(t, TMOVE + j * 0.18), csx = G5.W / 60, csy = G5.H / 44, sj = SRC[j], cld = P.clouds[sj], bl = cld.bl, abC = bl.th + bl.om * tC, BC = [G0[0] + bl.R * Math.cos(abC), G0[1] + bl.R * Math.sin(abC) * 0.78];
+      const tC = Math.min(t, TMOVE + j * 0.18), csx = (j < NW && mW ? mW : G5.W) / 60, csy = (j < NW && mH ? mH : G5.H) / 44, sj = SRC[j], cld = P.clouds[sj], bl = cld.bl, abC = bl.th + bl.om * tC, BC = [G0[0] + bl.R * Math.cos(abC), G0[1] + bl.R * Math.sin(abC) * 0.78];
       const nx = -(S0[1] - BC[1]), ny = S0[0] - BC[0], nl = Math.hypot(nx, ny) || 1, bow = Math.sin(Math.PI * fC) * 24;
       const fadeC = 1 - e((cS - 0.45) / 0.55);
       if (fadeC <= 0.003) continue;
@@ -310,7 +318,7 @@ class Loader {
         // each point is drawn into one bit (menu) or one letter (name) of its word, then goes out as the word comes in
         const q5 = j < NW ? (() => { const c = cells[pi % cells.length], T = TMs[j]; return { x: T.ax + c.x * T.s, y: T.ay + c.y * T.s }; })() : G5.L[pi % G5.L.length];
         const jx = (rnd(pi * 3 + j * 77) - 0.5) * G5.fs * 0.7, jy = (rnd(pi * 5 + j * 71) - 0.5) * G5.fs * 0.8;
-        const cc = e(cS / 0.8), xx = lerp(x, q5.x + jx * (1 - cc * 0.7), cc), yy = lerp(y, q5.y + jy * (1 - cc * 0.7), cc), a = pt.al * app * lm * fadeC;
+        const cc = e(cS / 0.8), xx = lerp(x, q5.x + jx * (1 - cc * 0.7), cc), yy = lerp(y, q5.y + jy * (1 - cc * 0.7), cc), a = pt.al * app * lm * fadeC * (j < NW && nM && pi >= nM ? 1 - fC : 1);
         if (a > 0.003) sh.push({ k: 'c', x: xx, y: yy, r: pt.size, c: INKs, a });
       });
     }
