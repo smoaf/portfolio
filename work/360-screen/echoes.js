@@ -127,7 +127,7 @@
     if (w !== this.w || h !== this.h || dpr !== this.dpr) {
       this.w = w; this.h = h; this.dpr = dpr;
       this.c.width = Math.round(w * dpr); this.c.height = Math.round(h * dpr);
-      var dense = (phone() ? 0.6 : 1) * (this.kind === 'side' ? 1.3 : 1);
+      var dense = this.kind === 'side' ? 1.3 : (phone() ? 1.5 : 1);   // phones: no strips, so the gaps carry a little more
       this.f = makeField(this.seed, w, this.kind === 'side' ? 2600 : h, dense);
       if (this.kind === 'side') this.f.tile = true;
       this.dirty = true;
@@ -233,7 +233,7 @@
   }
   function play() { load(); var p = vid.play(); if (p && p.catch) p.catch(function () { paint(); }); }
   function paint() {
-    var on = !vid.paused || (!userPaused && inView && loaded && vid.readyState < 3 && !vid.error);
+    var on = !vid.paused || (!userPaused && inView && loaded && vid.readyState < 3 && !vid.error && !reduce.matches);
     bPlay.querySelector('span').textContent = on ? 'Pause' : 'Play';
     bPlay.setAttribute('aria-label', on ? 'Pause' : 'Play');
     bPlay.querySelector('svg').innerHTML = on ? '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>' : '<path d="M2 1l9 5-9 5z"/>';
@@ -248,7 +248,7 @@
     new IntersectionObserver(function (es) {   // starts muted when it scrolls into view, pauses when out of view
       inView = es[0].isIntersecting;
       if (isFull) return;
-      if (inView && !userPaused) play(); else if (!inView) vid.pause();
+      if (inView && !userPaused && !reduce.matches) play(); else if (!inView) vid.pause();   // reduce motion: the still frame, until Play or a tap
       paint(); loop();
     }, { threshold: 0.35 }).observe(box);
   } else { near = true; img.src = FILM.still; }

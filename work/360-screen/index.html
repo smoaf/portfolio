@@ -119,16 +119,16 @@
   .kv-side.l { left: 0; } .kv-side.r { right: 0; }
   @media (min-width: 1300px) { .kv-side { display: block; } }
   .kv-side canvas, .kv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .kv-side { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 0, #000 70%, transparent); }
-  .kv-side.r { -webkit-mask-image: linear-gradient(270deg, #000 0, #000 70%, transparent); mask-image: linear-gradient(270deg, #000 0, #000 70%, transparent); }
+  .kv-side { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 0, #000 45%, transparent); }
+  .kv-side.r { -webkit-mask-image: linear-gradient(270deg, #000 0, #000 45%, transparent); mask-image: linear-gradient(270deg, #000 0, #000 45%, transparent); }
 
   .hero { position: relative; min-height: 100svh; background: #000; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
           padding: calc(var(--hh, 84px) + clamp(28px, 7vh, 80px)) 0 clamp(28px, 6vh, 64px); }
-  .hero .kv { position: absolute; inset: 0; }
-  .hero-in { position: relative; display: grid; gap: clamp(24px, 4vh, 44px); }
+  .hero .kv { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(#000 80%, #0000); mask-image: linear-gradient(#000 80%, #0000); }
+  .hero-in { position: relative; z-index: 1; display: grid; gap: clamp(24px, 4vh, 44px); }
   /* the text stands on black: the animation fades out behind it */
   .hero-text { position: relative; padding: 8px 0; }
-  .hero-text::before { content: ""; position: absolute; inset: -60px -12vw -50px -12vw; z-index: -1;
+  .hero-text::before { content: ""; position: absolute; inset: -70px -12vw -80px -12vw; z-index: -1;
                        background: radial-gradient(closest-side, #000 62%, rgba(0, 0, 0, 0.85) 78%, transparent); }
   h1 { margin: 0 0 0 -0.05em; font: 300 clamp(48px, 10.4vw, 168px)/0.88 var(--font); font-stretch: 125%; font-variation-settings: 'wdth' 125; letter-spacing: -0.035em; }
   h1 .l2 { display: block; color: var(--teal); }
@@ -153,12 +153,12 @@
   .row li { font: 400 clamp(15px, 1.4vw, 18px)/1 var(--font); padding: 10px 16px; border: 1px solid var(--faint); border-radius: 999px; }
   .label { margin: clamp(34px, 5vh, 56px) 0 0; font: 500 11px/1 var(--font-data); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
 
-  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); align-items: end; }
-  .num b { display: block; font: 300 clamp(52px, 9.6vw, 156px)/0.9 var(--font); font-stretch: 112%; font-variation-settings: 'wdth' 112; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .nums { display: flex; flex-wrap: wrap; justify-content: space-between; gap: clamp(20px, 3vw, 48px) clamp(24px, 4vw, 56px); align-items: end; }
+  .num b { display: block; font: 300 clamp(46px, 7.6vw, 108px)/0.9 var(--font); font-stretch: 112%; font-variation-settings: 'wdth' 112; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .num span { display: block; margin-top: 12px; font: 500 11px/1.4 var(--font-data); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
-  .nums.small { grid-template-columns: repeat(3, 1fr); margin-top: clamp(26px, 4vh, 40px); }
+  .nums.small { justify-content: flex-start; gap: 20px clamp(48px, 10vw, 140px); margin-top: clamp(30px, 5vh, 56px); }
   .nums.small .num b { font-size: clamp(30px, 4vw, 60px); color: var(--dim); }
-  @media (max-width: 720px) { .nums { grid-template-columns: 1fr 1fr; } .nums .num:first-child { grid-column: 1 / -1; } .nums.small .num:first-child { grid-column: auto; } }
+  @media (max-width: 720px) { .nums { justify-content: flex-start; } .num b { font-size: clamp(44px, 13vw, 72px); } }
 
   .photos { display: grid; gap: clamp(12px, 1.6vw, 22px); margin-top: clamp(32px, 5vh, 56px); }
   .photos.two { grid-template-columns: 1fr 1fr; }
@@ -364,10 +364,6 @@
       <button type="button" class="fbtn" id="film-snd" aria-pressed="false">Sound off</button>
     </span>
   </div>
-  <div class="full" id="full" role="dialog" aria-modal="true" aria-label="360° film, the whole strip">
-    <button type="button" class="fbtn snd" id="full-snd" aria-pressed="false">Sound off</button>
-    <button type="button" class="fbtn" id="full-x" aria-label="Close">✕ Close</button>
-  </div>
 
   <div class="gap" aria-hidden="true"><div class="kv"><canvas></canvas></div></div>
 
@@ -388,6 +384,12 @@
   </section>
   <div class="end"></div>
 </main>
+<!-- the film fullscreen: outside main, so it lies over the header -->
+<div class="full" id="full" role="dialog" aria-modal="true" aria-label="360° film, the whole strip">
+  <button type="button" class="fbtn snd" id="full-snd" aria-pressed="false">Sound off</button>
+  <button type="button" class="fbtn" id="full-x" aria-label="Close">✕ Close</button>
+</div>
+
 
 <script>
 // the site's header menu (entries as MENU in index.html; keep the two in step): each entry goes to its place on the station
